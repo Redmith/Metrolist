@@ -35,6 +35,8 @@ import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.edit_artist
 import com.metrolist.shared.generated.resources.edit_song_description
 import com.metrolist.shared.generated.resources.export_album
+import com.metrolist.shared.generated.resources.export_audio_file
+import com.metrolist.shared.generated.resources.export_audio_file_desc
 import com.metrolist.shared.generated.resources.export_playlist
 import com.metrolist.shared.generated.resources.hide_from_home
 import com.metrolist.shared.generated.resources.hide_from_library
@@ -193,6 +195,7 @@ fun songMediaMenuModel(
     onAddToQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
     onDownload: (() -> Unit)? = null,
+    onExportAudio: (() -> Unit)? = null,
     onBlockArtist: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     onMoveUp: (() -> Unit)? = null,
@@ -230,6 +233,8 @@ fun songMediaMenuModel(
     val removeFromPlaylistLabel = stringResource(Res.string.remove_from_playlist)
     val editLabel = stringResource(Res.string.edit)
     val editDesc = stringResource(Res.string.edit_song_description)
+    val exportAudioFileLabel = stringResource(Res.string.export_audio_file)
+    val exportAudioFileDesc = stringResource(Res.string.export_audio_file_desc)
     val navigation = songMenuNavigation(song)
     val artistAction = artistNavigationMenuAction(navigation.artists, onGoToArtist, onDismiss)
     val download =
@@ -317,6 +322,14 @@ fun songMediaMenuModel(
                     dislikeMenuAction(isDisliked, onDismiss, onDislike),
                     blockArtistMenuAction(onDismiss, onBlockArtist),
                     download.takeUnless { isPlayerMenu },
+                    onExportAudio?.takeIf { downloadState == MediaDownloadState.DOWNLOADED }?.let {
+                        PlayerMenuAction(
+                            MetrolistIcons.Outlined.UploadFile,
+                            exportAudioFileLabel,
+                            exportAudioFileDesc,
+                            onClick = it,
+                        )
+                    },
                     deleteUploadAction,
                     onEdit?.let {
                         PlayerMenuAction(

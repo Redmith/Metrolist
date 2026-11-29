@@ -2247,6 +2247,14 @@
     <string name="explicit">Explicit</string>
     <!-- Translators: Imperative action label for export album in the media item menus. -->
     <string name="export_album">Export album</string>
+    <!-- Translators: Imperative action label for exporting a downloaded song's audio file in the media item menus. -->
+    <string name="export_audio_file">Export audio file</string>
+    <!-- Translators: Supporting text beneath the export audio file action in the media item menus. -->
+    <string name="export_audio_file_desc">Save the downloaded audio file to your device</string>
+    <!-- Translators: Error message when exporting a downloaded audio file fails. -->
+    <string name="export_audio_failed">Could not export audio file</string>
+    <!-- Translators: Progress message while a downloaded audio file is being prepared for export. -->
+    <string name="exporting_audio_file">Preparing audio file</string>
     <!-- Translators: Imperative action label for export collection in the collection export dialog. %1$s is the collection name. -->
     <string name="export_collection">Export %1$s</string>
     <!-- Translators: Label for export format csv in the collection export dialog. -->

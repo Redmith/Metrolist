@@ -103,6 +103,7 @@ fun SongMenu(
         ?: remember { mutableStateOf(false) }
     val isGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     var showEditDialog by remember { mutableStateOf(false) }
+    var showExportAudio by remember { mutableStateOf(false) }
     var showDetails by remember(song.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val menuSheetState = rememberModalSheetState(confirmValueChange = { it != SheetValue.Hidden || !downloadAction.isConfirming() })
@@ -180,6 +181,7 @@ fun SongMenu(
             onAddToQueue = onAddToQueue,
             onTogglePin = speedDialToggle.toggle,
             onDownload = downloadAction.invoke,
+            onExportAudio = { showExportAudio = true },
             onBlockArtist =
                 song.artists.firstOrNull { it.id != null }?.let { artist ->
                     {
@@ -238,7 +240,10 @@ fun SongMenu(
             onReset = { withContext(Dispatchers.IO) { resetSongMetadata(database, song.id) } },
         )
     }
-    if (!showEditDialog) {
+    if (showExportAudio) {
+        SongAudioExportDialog(song = song, onDismiss = { showExportAudio = false })
+    }
+    if (!showEditDialog && !showExportAudio) {
         MediaMenuBottomSheet(
             model = model,
             expanded = !showDetails,
