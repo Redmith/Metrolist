@@ -813,6 +813,7 @@ fun MobileApp(
             ),
         darkTheme = darkTheme,
         pureBlack = pureBlack,
+        colorScheme = Settings.shared.activeCustomTheme()?.toColorScheme(darkTheme),
     ) {
         NavigationContentProvider(
             LocalNavigationContainerState provides containers,

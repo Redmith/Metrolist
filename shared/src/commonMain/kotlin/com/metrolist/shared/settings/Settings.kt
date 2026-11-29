@@ -13,6 +13,8 @@ import androidx.compose.runtime.setValue
 import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.backup.AutoBackupFrequency
+import com.metrolist.shared.constants.ActiveCustomThemeJsonKey
+import com.metrolist.shared.constants.ActiveCustomThemePaletteKey
 import com.metrolist.shared.constants.ActiveLyricsAboveArtworkKey
 import com.metrolist.shared.constants.ActiveLyricsTextPositionKey
 import com.metrolist.shared.constants.AiSlopBlocklistCacheKey
@@ -67,10 +69,11 @@ import com.metrolist.shared.constants.CarLightsVividKey
 import com.metrolist.shared.constants.CastEnabledKey
 import com.metrolist.shared.constants.CastVolumeStepKey
 import com.metrolist.shared.constants.ClassicRecommendationsKey
+import com.metrolist.shared.constants.CollectionCoversKey
 import com.metrolist.shared.constants.CompressorEnabledKey
 import com.metrolist.shared.constants.CompressorRatioKey
 import com.metrolist.shared.constants.CompressorThresholdDbKey
-import com.metrolist.shared.constants.CollectionCoversKey
+import com.metrolist.shared.constants.CustomThemePalettesJsonKey
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.constants.DefaultOpenTabKey
 import com.metrolist.shared.constants.DeletedPlaylistIdsJsonKey
@@ -234,6 +237,8 @@ import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.SleepTimerDefaults
+import com.metrolist.shared.ui.theme.CustomTheme
+import com.metrolist.shared.ui.theme.SavedThemePalette
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.russhwolf.settings.get
@@ -366,6 +371,39 @@ class Settings(
     var selectedThemeColor by preference(0L)
     var themePaletteStyle by preference(ThemePaletteStyle.TONAL_SPOT)
     var matugenTheme by preference(MatugenThemeKey, false)
+    var customThemePalettesJson by preference(CustomThemePalettesJsonKey, "[]")
+    var activeCustomThemePalette by preference(ActiveCustomThemePaletteKey, "")
+    var activeCustomThemeJson by preference(ActiveCustomThemeJsonKey, "")
+
+    /** Saved theme palettes, empty when the stored JSON is missing or invalid. */
+    fun savedThemePalettes(): List<SavedThemePalette> =
+        runCatching { Json.decodeFromString<List<SavedThemePalette>>(customThemePalettesJson) }.getOrDefault(emptyList())
+
+    fun saveThemePalette(palette: SavedThemePalette) {
+        val updated = savedThemePalettes().filterNot { it.name == palette.name } + palette
+        customThemePalettesJson = Json.encodeToString(updated)
+    }
+
+    fun deleteThemePalette(name: String) {
+        customThemePalettesJson = Json.encodeToString(savedThemePalettes().filterNot { it.name == name })
+        if (activeCustomThemePalette == name) activeCustomThemePalette = ""
+    }
+
+    /** Applies a saved palette: seed color, palette style and theme mode. */
+    fun applyThemePalette(palette: SavedThemePalette) {
+        selectedThemeColor = palette.seedColor
+        themePaletteStyle = runCatching { ThemePaletteStyle.valueOf(palette.paletteStyle) }.getOrDefault(ThemePaletteStyle.TONAL_SPOT)
+        themeMode = runCatching { ThemeMode.valueOf(palette.themeMode) }.getOrDefault(ThemeMode.AUTO)
+        activeCustomThemePalette = palette.name
+    }
+
+    /** The active full custom theme, null when none is set or the stored JSON is invalid. */
+    fun activeCustomTheme(): CustomTheme? =
+        if (activeCustomThemeJson.isBlank()) {
+            null
+        } else {
+            runCatching { Json.decodeFromString<CustomTheme>(activeCustomThemeJson) }.getOrNull()
+        }
 
     var appFont by preference(FontOption.SYSTEM)
     var androidCustomFontFile by preference(AndroidCustomFontFileKey, "")

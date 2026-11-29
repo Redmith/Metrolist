@@ -89,7 +89,9 @@ fun MetrolistTheme(
         seedColor = seedColor,
         darkTheme = isDark,
         pureBlack = pureBlack,
-        colorScheme = matugen?.let { if (isDark) it.dark else it.light },
+        colorScheme =
+            Settings.shared.activeCustomTheme()?.toColorScheme(isDark)
+                ?: matugen?.let { if (isDark) it.dark else it.light },
     ) {
         MaterialExpressiveTheme(
             colorScheme = MaterialTheme.colorScheme,

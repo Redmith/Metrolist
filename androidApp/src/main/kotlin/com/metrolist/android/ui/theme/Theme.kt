@@ -79,8 +79,12 @@ fun MetrolistTheme(
 
     val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
 
+    // A full custom theme bypasses both system dynamic colors and seed generation.
+    val customTheme = Settings.shared.activeCustomTheme()
     val baseColorScheme =
-        if (useSystemDynamicColor) {
+        if (customTheme != null) {
+            remember(customTheme, darkTheme) { customTheme.toColorScheme(darkTheme) }
+        } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
             remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {

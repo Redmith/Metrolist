@@ -38,6 +38,7 @@ import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.SavedThemePalette
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -164,6 +165,55 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.settings_palette_style_summary),
                 enabled = !matugenActive,
             ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                val savedPalettes = settings.savedThemePalettes()
+                val savedPaletteChoices =
+                    listOf(SettingsChoice("", stringResource(Res.string.custom_theme_palette_none))) +
+                        savedPalettes.map { SettingsChoice(it.name, it.name) }
+                choice(
+                    id = "customThemePalette",
+                    title = stringResource(Res.string.custom_theme_palette),
+                    valueLabel =
+                        savedPaletteChoices.firstOrNull { it.id == settings.activeCustomThemePalette }?.label
+                            ?: stringResource(Res.string.custom_theme_palette_none),
+                    choices = savedPaletteChoices,
+                    selectedChoiceId = settings.activeCustomThemePalette,
+                    description = stringResource(Res.string.custom_theme_palette_description),
+                ) { id ->
+                    if (id.isEmpty()) {
+                        settings.activeCustomThemePalette = ""
+                    } else {
+                        savedPalettes.firstOrNull { it.name == id }?.let { settings.applyThemePalette(it) }
+                    }
+                }
+                custom(
+                    id = "saveThemePalette",
+                    title = stringResource(Res.string.save_theme_palette),
+                    description = stringResource(Res.string.save_theme_palette_description),
+                ) { onSettingValueChanged ->
+                    SaveThemePaletteSetting(
+                        title = stringResource(Res.string.save_theme_palette),
+                        description = stringResource(Res.string.save_theme_palette_description),
+                        savedPalettes = savedPalettes,
+                        onSave = { name ->
+                            settings.saveThemePalette(
+                                SavedThemePalette(
+                                    name = name,
+                                    seedColor = settings.selectedThemeColor,
+                                    paletteStyle = settings.themePaletteStyle.name,
+                                    themeMode = settings.themeMode.name,
+                                ),
+                            )
+                            settings.activeCustomThemePalette = name
+                            onSettingValueChanged()
+                        },
+                        onDelete = { name ->
+                            settings.deleteThemePalette(name)
+                            onSettingValueChanged()
+                        },
+                    )
+                }
+            }
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(
                     id = "fonts",

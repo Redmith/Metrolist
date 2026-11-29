@@ -84,6 +84,7 @@ import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.SavedThemePalette
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.ui.theme.themeColorScheme
 import org.jetbrains.compose.resources.stringResource
@@ -569,6 +570,72 @@ internal fun ThemeSeedColorSetting(
                     },
                 ),
         )
+    }
+}
+
+@Composable
+internal fun SaveThemePaletteSetting(
+    title: String,
+    description: String,
+    savedPalettes: List<SavedThemePalette>,
+    onSave: (String) -> Unit,
+    onDelete: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                modifier = Modifier.weight(1f),
+                label = { Text(stringResource(Res.string.save_theme_palette_name_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions =
+                    KeyboardActions(
+                        onDone = {
+                            val trimmed = name.trim()
+                            if (trimmed.isNotEmpty()) {
+                                onSave(trimmed)
+                                name = ""
+                            }
+                        },
+                    ),
+            )
+            TextButton(
+                onClick = {
+                    onSave(name.trim())
+                    name = ""
+                },
+                enabled = name.trim().isNotEmpty(),
+            ) {
+                Text(stringResource(Res.string.save_theme_palette_button))
+            }
+        }
+        savedPalettes.forEach { palette ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(palette.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                IconButton(onClick = { onDelete(palette.name) }) {
+                    Icon(
+                        imageVector = MetrolistIcons.Filled.Delete,
+                        contentDescription = stringResource(Res.string.delete_theme_palette),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 
