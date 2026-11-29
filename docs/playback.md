@@ -14,6 +14,10 @@ Android video-mode switches use bounded recovery when replacement preparation fa
 
 On Android, an offload AudioTrack that stops advancing its playback head after entering offload sleep is switched to PCM after two seconds. The 12-second playback watchdog remains the fallback for other output stalls.
 
+## Android audio compressor
+
+The optional audio compressor runs in the Android PCM chain after the equalizer and normalization and before silence skipping. It has an on/off toggle, a threshold in dB and a ratio; attack is fixed at 10 ms and release at 100 ms, and makeup gain is derived from the threshold and ratio. Threshold, ratio and the toggle apply per audio buffer without rebuilding the player. Like normalization, equalization and silence skipping, an enabled compressor disables audio offload, because offload bypasses the PCM chain.
+
 ## Android track transitions
 
 When crossfade is disabled, or same-album gapless is enabled for consecutive tracks on one album, Android adds the resolved next audio source to the active ExoPlayer playlist before the current track ends. ExoPlayer handles the boundary without replacing the player or its audio session. Per-stream metadata selects both normalization attenuation and boost for queued PCM. Player volume applies only user, sleep timer and crossfade gains. Offload requires gapless support and stays disabled when either queued track needs normalization.

@@ -267,6 +267,44 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.loudnessLevel = LoudnessLevel.valueOf(it)
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
+            switch(
+                id = "compressorEnabled",
+                title = stringResource(Res.string.compressor),
+                description = stringResource(Res.string.compressor_description),
+                checked = settings.compressorEnabled,
+            ) {
+                settings.compressorEnabled = it
+                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            }
+            inlineSlider(
+                id = "compressorThreshold",
+                title = stringResource(Res.string.compressor_threshold),
+                description = stringResource(Res.string.compressor_threshold_description),
+                valueLabel =
+                    stringResource(Res.string.compressor_threshold_value, settings.compressorThresholdDb.roundToInt()),
+                value = settings.compressorThresholdDb,
+                defaultValue = settings.defaultValue(settings::compressorThresholdDb),
+                range = -60f..0f,
+                steps = 11,
+                enabled = settings.compressorEnabled,
+            ) {
+                settings.compressorThresholdDb = it.roundToInt().toFloat()
+                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            }
+            inlineSlider(
+                id = "compressorRatio",
+                title = stringResource(Res.string.compressor_ratio),
+                description = stringResource(Res.string.compressor_ratio_description),
+                valueLabel = stringResource(Res.string.compressor_ratio_value, settings.compressorRatio.roundToInt()),
+                value = settings.compressorRatio,
+                defaultValue = settings.defaultValue(settings::compressorRatio),
+                range = 1f..20f,
+                steps = 18,
+                enabled = settings.compressorEnabled,
+            ) {
+                settings.compressorRatio = it.roundToInt().toFloat()
+                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            }
             if (SettingsPageId.EQUALIZER in host.availablePages) {
                 navigation(
                     "equalizer",

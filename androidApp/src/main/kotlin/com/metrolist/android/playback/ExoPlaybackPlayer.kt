@@ -423,12 +423,15 @@ class ExoPlaybackPlayer(
         audioSessionId: Int = sharedAudioSessionId,
     ): ExoPlayer {
         val normalization = NormalizationAudioProcessor { it.normalizationGain() }
+        // Chain order in the sink: equalizer, normalization, compressor, silence detector.
+        val compressor = CompressorAudioProcessor()
         lateinit var createdPlayer: ExoPlayer
         var routeObserved = false
         val silence =
             SilenceSkippingSupport(
                 context,
                 normalization,
+                compressor,
                 onAudioOutputEvent = { event, details ->
                     scope.launch {
                         recordPlaybackState(
@@ -2105,6 +2108,7 @@ class ExoPlaybackPlayer(
                 AudioOffloadEligibility(
                     equalizer = EqualizerProfiles.configuration,
                     normalizationGain = normalizationGain,
+                    compressorEnabled = Settings.shared.compressorEnabled,
                     skipSilence = Settings.shared.skipSilence,
                     speed = parameters.speed,
                     pitch = parameters.pitch,

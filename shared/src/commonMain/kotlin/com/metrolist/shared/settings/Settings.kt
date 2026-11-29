@@ -67,6 +67,9 @@ import com.metrolist.shared.constants.CarLightsVividKey
 import com.metrolist.shared.constants.CastEnabledKey
 import com.metrolist.shared.constants.CastVolumeStepKey
 import com.metrolist.shared.constants.ClassicRecommendationsKey
+import com.metrolist.shared.constants.CompressorEnabledKey
+import com.metrolist.shared.constants.CompressorRatioKey
+import com.metrolist.shared.constants.CompressorThresholdDbKey
 import com.metrolist.shared.constants.CollectionCoversKey
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.constants.DefaultOpenTabKey
@@ -462,6 +465,9 @@ class Settings(
     var audioQuality by preference("AUTO")
     var audioNormalization by preference(false)
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
+    var compressorEnabled by preference(CompressorEnabledKey, false)
+    var compressorThresholdDb by preference(CompressorThresholdDbKey, -24f)
+    var compressorRatio by preference(CompressorRatioKey, 4f)
     var volume by preference(0.7f)
 
     /** False until a volume is saved, so Android keeps full volume instead of the desktop default. */

@@ -5,6 +5,7 @@ import com.metrolist.shared.equalizer.EqualizerConfiguration
 internal data class AudioOffloadEligibility(
     val equalizer: EqualizerConfiguration,
     val normalizationGain: Float,
+    val compressorEnabled: Boolean,
     val skipSilence: Boolean,
     val speed: Float,
     val pitch: Float,
@@ -18,6 +19,7 @@ internal data class AudioOffloadEligibility(
             audioResourceAvailable && !outputFailed &&
                 equalizer.isIdentity &&
                 normalizationGain == 1f &&
+                !compressorEnabled &&
                 !skipSilence &&
                 speed == 1f && pitch == 1f &&
                 !crossfade && !meterActive

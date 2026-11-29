@@ -509,6 +509,22 @@
     <string name="skip_silence">Skip silence</string>
     <!-- Translators: Option or section label for audio normalization in the settings. -->
     <string name="audio_normalization">Audio normalization</string>
+    <!-- Translators: Option or section label for the audio compressor in the settings. -->
+    <string name="compressor">Audio compressor</string>
+    <!-- Translators: Supporting text beneath the audio compressor option. -->
+    <string name="compressor_description">Even out loud and quiet parts. Sounds above the threshold are reduced, then the overall level is raised automatically.</string>
+    <!-- Translators: Option or section label for the compressor threshold in the settings. -->
+    <string name="compressor_threshold">Threshold</string>
+    <!-- Translators: Supporting text beneath the compressor threshold option. -->
+    <string name="compressor_threshold_description">Sounds louder than this level are compressed.</string>
+    <!-- Translators: Value label for the compressor threshold slider. -->
+    <string name="compressor_threshold_value">%1$d dB</string>
+    <!-- Translators: Option or section label for the compressor ratio in the settings. -->
+    <string name="compressor_ratio">Ratio</string>
+    <!-- Translators: Supporting text beneath the compressor ratio option. -->
+    <string name="compressor_ratio_description">How much louder sounds are reduced. Higher values compress more.</string>
+    <!-- Translators: Value label for the compressor ratio slider. -->
+    <string name="compressor_ratio_value">%1$d:1</string>
     <!-- Translators: Error message about auto skip next on in the settings. -->
     <string name="auto_skip_next_on_error">Skip to the next song on error</string>
     <!-- Translators: Supporting text beneath the auto skip next on error option in the settings. -->
