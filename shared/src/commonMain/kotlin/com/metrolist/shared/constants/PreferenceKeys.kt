@@ -18,6 +18,9 @@ val DesktopWindowPositionKey = "desktopWindowPosition"
 val DesktopWindowPlacementKey = "desktopWindowPlacement"
 
 val SponsorBlockEnabledKey = "sponsorBlockEnabled"
+val SponsorBlockSponsorKey = "sponsorBlockSponsor"
+val SponsorBlockSelfpromoKey = "sponsorBlockSelfpromo"
+val SponsorBlockInteractionKey = "sponsorBlockInteraction"
 
 val SleepTimerDefaultMinutesKey = "sleepTimerDefaultMinutes"
 val SleepTimerDefaultFinishCurrentSongKey = "sleepTimerDefaultFinishCurrentSong"

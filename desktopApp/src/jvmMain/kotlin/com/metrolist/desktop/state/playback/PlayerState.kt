@@ -1339,6 +1339,7 @@ object PlayerState {
                 duration = player.duration,
                 isPlaying = player.isPlaying,
                 enabled = snapshotFlow { Settings.shared.sponsorBlockEnabled },
+                categories = snapshotFlow { Settings.shared.sponsorBlockCategories },
                 canSeek = {
                     Settings.shared.sponsorBlockEnabled && !castManager.state.value.isConnected &&
                         !isListenTogetherGuest() && !deviceConnect.isFollowing

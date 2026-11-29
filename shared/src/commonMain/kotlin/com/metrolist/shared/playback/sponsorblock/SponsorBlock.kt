@@ -56,6 +56,7 @@ internal data class SponsorBlockSegment(
 internal fun parseSponsorBlockSegments(
     body: String,
     videoId: String,
+    categories: Set<String> = sponsorBlockCategories,
 ): List<SponsorBlockSegment> {
     val videos = Json.parseToJsonElement(body) as? JsonArray ?: return emptyList()
     val video = videos.filterIsInstance<JsonObject>().firstOrNull { (it["videoID"] as? JsonPrimitive)?.contentOrNull == videoId }
@@ -64,7 +65,7 @@ internal fun parseSponsorBlockSegments(
         segments
             .mapNotNull { element ->
                 val segment = element as? JsonObject ?: return@mapNotNull null
-                if ((segment["category"] as? JsonPrimitive)?.contentOrNull !in sponsorBlockCategories ||
+                if ((segment["category"] as? JsonPrimitive)?.contentOrNull !in categories ||
                     (segment["actionType"] as? JsonPrimitive)?.contentOrNull != "skip"
                 ) {
                     return@mapNotNull null
@@ -103,20 +104,24 @@ class SponsorBlockClient internal constructor(
         val fetchedAt: TimeMark,
     )
 
-    private val cache = mutableMapOf<String, CachedSegments>()
+    private val cache = mutableMapOf<Pair<String, Set<String>>, CachedSegments>()
     private val mutex = Mutex()
 
     internal suspend fun segments(
         song: SongItem?,
         enabled: Boolean,
+        categories: Set<String> = sponsorBlockCategories,
     ): List<SponsorBlockSegment> {
-        if (!canSkipSponsorBlockSegments(song, enabled)) return emptyList()
+        if (!canSkipSponsorBlockSegments(song, enabled) || categories.isEmpty()) return emptyList()
         val videoId = requireNotNull(song).id
+        // The cache key includes the categories: a fetch for one set must not
+        // serve segments of a category the user has since turned off.
+        val cacheKey = videoId to categories
         return mutex.withLock {
-            cache[videoId]?.let {
+            cache[cacheKey]?.let {
                 val lifetime = if (it.segments.isEmpty()) 5.minutes else 1.hours
                 if (it.fetchedAt.elapsedNow() < lifetime) return@withLock it.segments
-                cache.remove(videoId)
+                cache.remove(cacheKey)
             }
             val segments =
                 try {
@@ -127,18 +132,22 @@ class SponsorBlockClient internal constructor(
                     val response =
                         httpClient.get("https://sponsor.ajay.app/api/skipSegments/$prefix") {
                             attributes.put(ExpectedHttpFailureStatusCodes, setOf(HttpStatusCode.NotFound.value))
-                            sponsorBlockCategories.forEach { parameter("category", it) }
+                            categories.forEach { parameter("category", it) }
                             parameter("actionType", "skip")
                             timeout { requestTimeoutMillis = 5_000 }
                         }
-                    if (response.status == HttpStatusCode.OK) parseSponsorBlockSegments(response.bodyAsText(), videoId) else emptyList()
+                    if (response.status == HttpStatusCode.OK) {
+                        parseSponsorBlockSegments(response.bodyAsText(), videoId, categories)
+                    } else {
+                        emptyList()
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
                     emptyList()
                 }
             if (cache.size >= 64) cache.remove(cache.keys.first())
-            cache[videoId] = CachedSegments(segments, TimeSource.Monotonic.markNow())
+            cache[cacheKey] = CachedSegments(segments, TimeSource.Monotonic.markNow())
             segments
         }
     }

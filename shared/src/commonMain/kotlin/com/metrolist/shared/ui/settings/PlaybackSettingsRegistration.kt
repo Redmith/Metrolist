@@ -101,6 +101,27 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.sponsorblock_podcasts_description),
                     checked = settings.sponsorBlockEnabled,
                 ) { settings.sponsorBlockEnabled = it }
+                switch(
+                    id = "sponsorBlockSponsor",
+                    title = stringResource(Res.string.sponsorblock_category_sponsor),
+                    description = stringResource(Res.string.sponsorblock_category_sponsor_description),
+                    checked = settings.sponsorBlockSponsor,
+                    enabled = settings.sponsorBlockEnabled,
+                ) { settings.sponsorBlockSponsor = it }
+                switch(
+                    id = "sponsorBlockSelfpromo",
+                    title = stringResource(Res.string.sponsorblock_category_selfpromo),
+                    description = stringResource(Res.string.sponsorblock_category_selfpromo_description),
+                    checked = settings.sponsorBlockSelfpromo,
+                    enabled = settings.sponsorBlockEnabled,
+                ) { settings.sponsorBlockSelfpromo = it }
+                switch(
+                    id = "sponsorBlockInteraction",
+                    title = stringResource(Res.string.sponsorblock_category_interaction),
+                    description = stringResource(Res.string.sponsorblock_category_interaction_description),
+                    checked = settings.sponsorBlockInteraction,
+                    enabled = settings.sponsorBlockEnabled,
+                ) { settings.sponsorBlockInteraction = it }
             }
             switch(
                 id = "skipSilence",

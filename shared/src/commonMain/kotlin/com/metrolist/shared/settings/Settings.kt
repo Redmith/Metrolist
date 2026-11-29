@@ -206,6 +206,9 @@ import com.metrolist.shared.constants.SongShareLinkKey
 import com.metrolist.shared.constants.SpeedDialArtworkRefreshTimesKey
 import com.metrolist.shared.constants.SpeedDialSurprisePinnedKey
 import com.metrolist.shared.constants.SponsorBlockEnabledKey
+import com.metrolist.shared.constants.SponsorBlockInteractionKey
+import com.metrolist.shared.constants.SponsorBlockSelfpromoKey
+import com.metrolist.shared.constants.SponsorBlockSponsorKey
 import com.metrolist.shared.constants.SupportPromptDismissedKey
 import com.metrolist.shared.constants.SupportPromptLaunchThresholdKey
 import com.metrolist.shared.constants.SupportPromptLaunchesKey
@@ -495,6 +498,18 @@ class Settings(
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
+    var sponsorBlockSponsor by preference(SponsorBlockSponsorKey, true)
+    var sponsorBlockSelfpromo by preference(SponsorBlockSelfpromoKey, true)
+    var sponsorBlockInteraction by preference(SponsorBlockInteractionKey, true)
+
+    /** SponsorBlock categories currently enabled for fetching and skipping. */
+    val sponsorBlockCategories: Set<String>
+        get() =
+            buildSet {
+                if (sponsorBlockSponsor) add("sponsor")
+                if (sponsorBlockSelfpromo) add("selfpromo")
+                if (sponsorBlockInteraction) add("interaction")
+            }
     var skipSilence by preference(false)
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)

@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
+import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
+
 private const val WAVELENGTH_PER_STROKE = 10f
 private const val AMPLITUDE_PER_STROKE = 0.75f
 private const val PHASE_SPEED_PER_STROKE = 4f
@@ -68,6 +70,9 @@ internal fun SquigglyProgress(
     animate: Boolean,
     thickness: Dp,
     showThumb: Boolean,
+    segments: List<SponsorBlockSegment> = emptyList(),
+    durationMs: Long = 0L,
+    segmentColor: Color = Color.Transparent,
 ) {
     val flatten = !isPlaying || isDragging
     val heightFraction by animateFloatAsState(
@@ -161,6 +166,21 @@ internal fun SquigglyProgress(
             } else {
                 drawFlat(playedX, size.width - inset, inactiveColor)
                 if (bufferedX > playedX) drawFlat(playedX, bufferedX, color.copy(alpha = color.alpha * 0.38f))
+            }
+            if (durationMs > 0L) {
+                for (segment in segments) {
+                    val startX = inset + trackWidth * (segment.startMs.toFloat() / durationMs).coerceIn(0f, 1f)
+                    val endX = inset + trackWidth * (segment.endMs.toFloat() / durationMs).coerceIn(0f, 1f)
+                    if (endX > startX) {
+                        drawLine(
+                            segmentColor,
+                            Offset(startX, center.y),
+                            Offset(endX, center.y),
+                            strokeWidth,
+                            StrokeCap.Round,
+                        )
+                    }
+                }
             }
             if (showThumb) {
                 val thumbWidth = max(ThumbWidth.toPx(), strokeWidth)

@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -123,6 +124,9 @@ internal fun WavyProgress(
     thumbRadius: Dp = 0.dp,
     bufferedFraction: Float = 0f,
     modifier: Modifier = Modifier,
+    segments: List<SponsorBlockSegment> = emptyList(),
+    durationMs: Long = 0L,
+    segmentColor: Color = Color.Transparent,
 ) {
     val strokeDp = with(LocalDensity.current) { stroke.width.toDp() }
     val scale = strokeDp / MaterialWavyStrokeWidth
@@ -203,6 +207,22 @@ internal fun WavyProgress(
                         stopX = progressX
                     }
                     if (stopSize > 0f) drawCircle(color, stopSize / 2f, Offset(stopX + stopSize / 2f, centerY))
+
+                    if (durationMs > 0L) {
+                        for (segment in segments) {
+                            val startX = width * (segment.startMs.toFloat() / durationMs).coerceIn(0f, 1f)
+                            val endX = width * (segment.endMs.toFloat() / durationMs).coerceIn(0f, 1f)
+                            if (endX > startX) {
+                                drawLine(
+                                    segmentColor,
+                                    Offset(startX, centerY),
+                                    Offset(endX, centerY),
+                                    stroke.width,
+                                    StrokeCap.Round,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         },

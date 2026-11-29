@@ -52,6 +52,8 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.PlayerSession
 import com.metrolist.shared.playback.QueueRemoval
+import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
+import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegments
 import com.metrolist.shared.playback.isRecommendedQueueSource
 import com.metrolist.shared.repository.LyricsProviderSearch
 import com.metrolist.shared.repository.LyricsRepository
@@ -200,6 +202,12 @@ class PlayerViewModel(
     val wantsPlaybackState: StateFlow<Boolean> = playerConnection.wantsPlaybackState
     val progress: StateFlow<Float> = playerConnection.progress
     val bufferedProgress: StateFlow<Float> = playerConnection.bufferedProgress
+
+    /** SponsorBlock segments of the current song, for marking them on the seek bar. */
+    val sponsorBlockSegments: StateFlow<List<SponsorBlockSegment>> =
+        combine(playerConnection.currentSong, SponsorBlockSegments.current) { song, (videoId, segments) ->
+            if (song?.id != null && song.id == videoId) segments else emptyList()
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val gradientColorsCache = linkedMapOf<String, PlayerArtworkColors>()
     private var lastProcessedSongId: String? = null

@@ -1300,6 +1300,7 @@ class MusicService :
                 duration = player.duration,
                 isPlaying = player.isPlaying,
                 enabled = snapshotFlow { Settings.shared.sponsorBlockEnabled },
+                categories = snapshotFlow { Settings.shared.sponsorBlockCategories },
                 canSeek = {
                     Settings.shared.sponsorBlockEnabled && !castManager.state.value.isConnected &&
                         !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive

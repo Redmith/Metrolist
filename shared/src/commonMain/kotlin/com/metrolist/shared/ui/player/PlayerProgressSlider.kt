@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -123,6 +124,7 @@ internal fun PlayerProgressSlider(
     val bufferedProgress by viewModel.bufferedProgress.collectPlaybackDisplayState(positionActive) {
         progressAtPixel(it, progressWidthPx)
     }
+    val sponsorBlockSegments by viewModel.sponsorBlockSegments.collectAsState()
     var sliderValue by remember(songId, duration, isLive) { mutableFloatStateOf(0f) }
     var isDraggingSlider by remember(songId, duration, isLive) { mutableStateOf(false) }
     var pendingSeek by rememberPendingSeekPosition(
@@ -194,6 +196,8 @@ internal fun PlayerProgressSlider(
             showThumb = true,
             isPlaying = isPlaying && !isPlaybackLoading,
             bufferedFraction = if (isLive) 1f else bufferedProgress,
+            sponsorBlockSegments = if (isLive) emptyList() else sponsorBlockSegments,
+            sponsorBlockDurationMs = duration,
             animate = active,
             colors =
                 if (isLive) {

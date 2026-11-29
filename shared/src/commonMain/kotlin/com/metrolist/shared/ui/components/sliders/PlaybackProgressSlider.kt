@@ -45,12 +45,14 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.LocalIsTv
@@ -72,8 +74,11 @@ fun PlaybackProgressSlider(
     animate: Boolean = true,
     trackThicknessDp: Float = Settings.shared.sliderTrackThicknessDp,
     valueProvider: () -> Float = { value },
+    sponsorBlockSegments: List<SponsorBlockSegment> = emptyList(),
+    sponsorBlockDurationMs: Long = 0L,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val segmentColor = MaterialTheme.colorScheme.error
 
     val latestValueProvider by rememberUpdatedState(valueProvider)
     val sliderState =
@@ -98,7 +103,17 @@ fun PlaybackProgressSlider(
     val focusColor = MaterialTheme.colorScheme.primary
     if (style == SliderStyle.DEFAULT_BUFFERED) {
         // The Default slider stays stock, so the buffered part only shows on this separate style.
-        val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFraction, colors, enabled) }
+        val bufferedTrack: @Composable (SliderState) -> Unit = {
+            BufferedStockTrack(
+                it,
+                bufferedFraction,
+                colors,
+                enabled,
+                sponsorBlockSegments,
+                sponsorBlockDurationMs,
+                segmentColor,
+            )
+        }
         val stockModifier =
             modifier
                 .retainPlaybackKeyFocus()
@@ -131,6 +146,11 @@ fun PlaybackProgressSlider(
         return
     }
     if (style == SliderStyle.DEFAULT) {
+        // The stock track is wrapped only to overlay SponsorBlock segments; with
+        // no segments the slider renders exactly as the stock Material 3 slider.
+        val segmentTrack: @Composable (SliderState) -> Unit = {
+            SponsorBlockStockTrack(it, sponsorBlockSegments, sponsorBlockDurationMs, colors, enabled, segmentColor)
+        }
         if (!showThumb) {
             Slider(
                 state = sliderState,
@@ -145,6 +165,7 @@ fun PlaybackProgressSlider(
                 colors = colors,
                 interactionSource = interactionSource,
                 thumb = { Spacer(Modifier.size(0.dp)) },
+                track = segmentTrack,
             )
         } else {
             Slider(
@@ -159,6 +180,7 @@ fun PlaybackProgressSlider(
                 onValueChangeFinished = onValueChangeFinished,
                 colors = colors,
                 interactionSource = interactionSource,
+                track = segmentTrack,
             )
         }
         return
@@ -209,6 +231,9 @@ fun PlaybackProgressSlider(
                         animate = motionEnabled,
                         thickness = trackThickness,
                         showThumb = showThumb,
+                        segments = sponsorBlockSegments,
+                        durationMs = sponsorBlockDurationMs,
+                        segmentColor = segmentColor,
                     )
                 }
 
@@ -239,6 +264,9 @@ fun PlaybackProgressSlider(
                             moving = motionEnabled && isPlaying && !dragging,
                             thumbRadius = if (showThumb) thumbRadius else 0.dp,
                             modifier = Modifier.fillMaxWidth(),
+                            segments = sponsorBlockSegments,
+                            durationMs = sponsorBlockDurationMs,
+                            segmentColor = segmentColor,
                         )
                         if (showThumb) {
                             Canvas(Modifier.fillMaxWidth().height(thumbRadius * 2)) {
@@ -270,6 +298,12 @@ fun PlaybackProgressSlider(
                                 )
                             }
                             drawLine(activeColor, Offset(0f, center.y), Offset(playedX, center.y), strokeWidth, StrokeCap.Round)
+                            drawSponsorBlockSegments(
+                                sponsorBlockSegments,
+                                sponsorBlockDurationMs,
+                                segmentColor,
+                                strokeWidth,
+                            )
                         }
                     }
                 }
@@ -286,6 +320,9 @@ private fun BufferedStockTrack(
     bufferedFraction: Float,
     colors: SliderColors,
     enabled: Boolean,
+    segments: List<SponsorBlockSegment> = emptyList(),
+    durationMs: Long = 0L,
+    segmentColor: Color = Color.Transparent,
 ) {
     val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
     SliderDefaults.Track(
@@ -297,22 +334,96 @@ private fun BufferedStockTrack(
                 val buffered = bufferedFraction.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
                 val start = size.width * played + StockThumbClearance.toPx()
                 val end = size.width * buffered
-                if (end <= start) return@drawWithContent
+                if (end <= start && segments.isEmpty()) return@drawWithContent
                 val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.height / 2f))) }
                 scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
                     clipPath(outline) {
-                        drawRoundRect(
-                            color = activeColor.copy(alpha = activeColor.alpha * 0.38f),
-                            topLeft = Offset(start, 0f),
-                            size = Size(end - start, size.height),
-                            cornerRadius = CornerRadius(StockTrackInsideCorner.toPx()),
-                        )
+                        if (end > start) {
+                            drawRoundRect(
+                                color = activeColor.copy(alpha = activeColor.alpha * 0.38f),
+                                topLeft = Offset(start, 0f),
+                                size = Size(end - start, size.height),
+                                cornerRadius = CornerRadius(StockTrackInsideCorner.toPx()),
+                            )
+                        }
+                        drawSponsorBlockSegmentStripes(segments, durationMs, segmentColor)
                     }
                 }
             },
         enabled = enabled,
         colors = colors,
     )
+}
+
+// Stock track with SponsorBlock segments overlaid as stripes; the slider itself stays stock.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SponsorBlockStockTrack(
+    state: SliderState,
+    segments: List<SponsorBlockSegment>,
+    durationMs: Long,
+    colors: SliderColors,
+    enabled: Boolean,
+    segmentColor: Color,
+) {
+    SliderDefaults.Track(
+        sliderState = state,
+        modifier =
+            Modifier.drawWithContent {
+                drawContent()
+                if (segments.isEmpty() || durationMs <= 0L) return@drawWithContent
+                val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.height / 2f))) }
+                scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
+                    clipPath(outline) {
+                        drawSponsorBlockSegmentStripes(segments, durationMs, segmentColor)
+                    }
+                }
+            },
+        enabled = enabled,
+        colors = colors,
+    )
+}
+
+// Draws each segment as a stripe spanning the track height. Caller clips to the track shape.
+private fun DrawScope.drawSponsorBlockSegmentStripes(
+    segments: List<SponsorBlockSegment>,
+    durationMs: Long,
+    color: Color,
+) {
+    if (segments.isEmpty() || durationMs <= 0L) return
+    for (segment in segments) {
+        val start = size.width * (segment.startMs.toFloat() / durationMs).coerceIn(0f, 1f)
+        val end = size.width * (segment.endMs.toFloat() / durationMs).coerceIn(0f, 1f)
+        if (end <= start) continue
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(start, 0f),
+            size = Size(end - start, size.height),
+            cornerRadius = CornerRadius(StockTrackInsideCorner.toPx()),
+        )
+    }
+}
+
+// Draws each segment as a line tramo over a custom track canvas.
+private fun DrawScope.drawSponsorBlockSegments(
+    segments: List<SponsorBlockSegment>,
+    durationMs: Long,
+    color: Color,
+    strokeWidth: Float,
+) {
+    if (segments.isEmpty() || durationMs <= 0L) return
+    for (segment in segments) {
+        val startX = size.width * (segment.startMs.toFloat() / durationMs).coerceIn(0f, 1f)
+        val endX = size.width * (segment.endMs.toFloat() / durationMs).coerceIn(0f, 1f)
+        if (endX <= startX) continue
+        drawLine(
+            color,
+            Offset(startX, center.y),
+            Offset(endX, center.y),
+            strokeWidth,
+            StrokeCap.Round,
+        )
+    }
 }
 
 // The stock track keeps half of its 4 dp thumb plus a 6 dp gap clear on each side of the thumb.
