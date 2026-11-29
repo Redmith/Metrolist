@@ -25,7 +25,7 @@ suspend fun observeSponsorBlockSkipping(
             if (segments.isEmpty()) return@collectLatest
             var pendingTarget: Long? = null
             combine(currentPosition, isPlaying) { position, playing -> position to playing }.collect { (position, playing) ->
-                if (currentSong.value != song || !canSkipPodcastSegments(currentSong.value, active)) return@collect
+                if (currentSong.value != song || !canSkipSponsorBlockSegments(currentSong.value, active)) return@collect
                 val target = segments.skipTarget(position, duration.value)
                 if (target == null) pendingTarget = null
                 if (playing && canSeek() && target != null && target != pendingTarget) {

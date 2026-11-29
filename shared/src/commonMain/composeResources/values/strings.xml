@@ -5403,8 +5403,8 @@
     <string name="backup_too_large">The backup exceeds a supported size or entry limit.</string>
     <string name="backup_invalid_data">The backup could not be read or validated. It may be damaged or contain unsupported data.</string>
     <string name="search_history_removal_failed">Could not clear account search history. Please try again when connected.</string>
-    <string name="sponsorblock_podcasts">SponsorBlock (podcasts)</string>
-    <string name="sponsorblock_podcasts_description">Skip sponsors, self-promotion and interaction reminders in podcast episodes only. (https://sponsor.ajay.app)</string>
+    <string name="sponsorblock_podcasts">SponsorBlock (songs, videos &amp; podcasts)</string>
+    <string name="sponsorblock_podcasts_description">Skip sponsors, self-promotion and interaction reminders in songs, videos and podcast episodes. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Skipped promotional segment</string>
     <string name="episode_played">Played</string>
     <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>

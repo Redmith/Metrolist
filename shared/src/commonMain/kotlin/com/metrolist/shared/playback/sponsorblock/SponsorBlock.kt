@@ -28,12 +28,25 @@ import kotlin.time.TimeSource
 
 internal val sponsorBlockCategories = setOf("sponsor", "selfpromo", "interaction")
 
-internal fun canSkipPodcastSegments(
+// Fork change (Redmith): SponsorBlock was podcast-only upstream. Songs and
+// music videos use the same YouTube video IDs, so the same skipSegments API
+// applies to them. Live streams stay excluded: they have no fixed duration
+// and SponsorBlock has no segments for them.
+internal fun canSkipSponsorBlockSegments(
     song: SongItem?,
     enabled: Boolean,
 ): Boolean =
     enabled && song != null && !song.isLocal && !song.isUploaded && !song.id.startsWith("local_") &&
-        parseMusicVideoType(song.musicVideoType) == MusicVideoType.PODCAST_EPISODE
+        parseMusicVideoType(song.musicVideoType) != MusicVideoType.LIVE
+
+@Deprecated(
+    "Use canSkipSponsorBlockSegments",
+    ReplaceWith("canSkipSponsorBlockSegments(song, enabled)"),
+)
+internal fun canSkipPodcastSegments(
+    song: SongItem?,
+    enabled: Boolean,
+): Boolean = canSkipSponsorBlockSegments(song, enabled)
 
 internal data class SponsorBlockSegment(
     val startMs: Long,
@@ -97,7 +110,7 @@ class SponsorBlockClient internal constructor(
         song: SongItem?,
         enabled: Boolean,
     ): List<SponsorBlockSegment> {
-        if (!canSkipPodcastSegments(song, enabled)) return emptyList()
+        if (!canSkipSponsorBlockSegments(song, enabled)) return emptyList()
         val videoId = requireNotNull(song).id
         return mutex.withLock {
             cache[videoId]?.let {
