@@ -1401,7 +1401,7 @@ fun MetrolistApp(
                             hasVideo = playbackResource?.hasVideo == true,
                         )
 
-                    LaunchedEffect(isInPipMode, isPlaying, videoSize, hasVideo) {
+                    LaunchedEffect(isInPipMode, isPlaying, videoSize, hasVideo, Settings.shared.autoEnterPictureInPicture) {
                         if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             PictureInPictureHelper.updatePictureInPictureParams(
                                 activity = activity,

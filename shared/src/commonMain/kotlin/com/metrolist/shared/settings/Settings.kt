@@ -42,9 +42,11 @@ import com.metrolist.shared.constants.AppleMusicArtistVideosKey
 import com.metrolist.shared.constants.ArtistNameAliasesJsonKey
 import com.metrolist.shared.constants.AudioBoostDbKey
 import com.metrolist.shared.constants.AudioTrackPlaybackParamsKey
+import com.metrolist.shared.constants.AudioVisualizerEnabledKey
 import com.metrolist.shared.constants.AutoBackupEnabledKey
 import com.metrolist.shared.constants.AutoBackupFrequencyKey
 import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
+import com.metrolist.shared.constants.AutoEnterPictureInPictureKey
 import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.AutoPureBlackKey
 import com.metrolist.shared.constants.BlockAiSlopArtistsKey
@@ -480,6 +482,8 @@ class Settings(
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
     var immersivePlayer by preference(false)
+    var autoEnterPictureInPicture by preference(AutoEnterPictureInPictureKey, false)
+    var audioVisualizerEnabled by preference(AudioVisualizerEnabledKey, false)
     var isExpanded by preference(false)
     var densityScaleFactor by preference(DensityScaleKey, 1f)
     var enableLandscapeScaling by preference(EnableLandscapeScalingKey, false)

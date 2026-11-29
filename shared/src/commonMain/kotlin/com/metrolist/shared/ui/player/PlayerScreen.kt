@@ -1941,6 +1941,7 @@ fun PlayerScreen(
                                                                     contentScale = ContentScale.Crop,
                                                                 )
                                                                 if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
+                                                                if (!uiState.isLyricsVisible) platform.AudioVisualizerOverlay(Modifier.fillMaxSize())
                                                             }
                                                         }
                                                     }

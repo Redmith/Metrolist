@@ -1084,6 +1084,21 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
         settings.musicVideoPlaybackEnabled = enabled
         host.onSettingChanged(SettingsChangeEffect.VIDEO_PLAYBACK, enabled)
     }
+    if (host.platform == SettingsPlatform.ANDROID) {
+        switch(
+            id = "autoEnterPictureInPicture",
+            title = stringResource(Res.string.auto_enter_picture_in_picture),
+            description = stringResource(Res.string.auto_enter_picture_in_picture_description),
+            checked = settings.autoEnterPictureInPicture,
+            enabled = settings.musicVideoPlaybackEnabled,
+        ) { settings.autoEnterPictureInPicture = it }
+        switch(
+            id = "audioVisualizerEnabled",
+            title = stringResource(Res.string.audio_visualizer),
+            description = stringResource(Res.string.audio_visualizer_description),
+            checked = settings.audioVisualizerEnabled,
+        ) { settings.audioVisualizerEnabled = it }
+    }
     choice(
         id = "musicVideoQuality",
         title = stringResource(Res.string.music_video_quality),

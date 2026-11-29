@@ -373,6 +373,14 @@ class AndroidPlayerPlatform(
     }
 
     @Composable
+    override fun AudioVisualizerOverlay(modifier: Modifier) {
+        // Fork-only: audio visualizers are a rejected feature upstream.
+        if (Settings.shared.audioVisualizerEnabled) {
+            AudioVisualizerBars(playerConnection, modifier)
+        }
+    }
+
+    @Composable
     override fun LyricsMenu(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,

@@ -16,6 +16,7 @@ import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.MusicWidgetReceiver
 import com.metrolist.android.widget.WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.WidgetActionReceiver
+import com.metrolist.shared.settings.Settings
 import timber.log.Timber
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -66,7 +67,8 @@ object PictureInPictureHelper {
         builder.setAspectRatio(aspectRatio)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            builder.setAutoEnterEnabled(false)
+            // Auto-enter only when the user enabled it and a video is showing.
+            builder.setAutoEnterEnabled(Settings.shared.autoEnterPictureInPicture && hasVideo)
         }
 
         val actions = ArrayList<RemoteAction>(3)

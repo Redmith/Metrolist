@@ -643,6 +643,14 @@
     <string name="youtube_video_canvas">YouTube video canvas</string>
     <!-- Translators: Switch that enables music-video playback while retaining audio-only playback for video songs when off. -->
     <string name="play_music_videos">Play music videos</string>
+    <!-- Translators: Switch that enters picture-in-picture automatically when Home is pressed while a music video plays. -->
+    <string name="auto_enter_picture_in_picture">Auto picture-in-picture</string>
+    <!-- Translators: Supporting text beneath the auto picture-in-picture option. -->
+    <string name="auto_enter_picture_in_picture_description">Enter picture-in-picture automatically when you press Home while a music video is playing.</string>
+    <!-- Translators: Switch that shows an audio visualizer over the album artwork. -->
+    <string name="audio_visualizer">Audio visualizer</string>
+    <!-- Translators: Supporting text beneath the audio visualizer option. -->
+    <string name="audio_visualizer_description">Show animated audio bars over the album artwork. Requires microphone permission.</string>
     <!-- Translators: YouTube canvas mode that loops several short segments. -->
     <string name="youtube_canvas_mode_short_clips">Short clips</string>
     <!-- Translators: YouTube canvas mode that plays the full video. -->

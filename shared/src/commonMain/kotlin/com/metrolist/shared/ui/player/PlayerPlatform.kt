@@ -106,6 +106,14 @@ interface PlayerPlatform {
     @Composable
     fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = null
 
+    /**
+     * Fork-only audio visualizer overlay for the album artwork.
+     * No-op by default; Android overrides it. Upstream rejects visualizers.
+     */
+    @Composable
+    fun AudioVisualizerOverlay(modifier: Modifier = Modifier) {
+    }
+
     @Composable
     fun LyricsMenu(
         viewModel: PlayerViewModel,
