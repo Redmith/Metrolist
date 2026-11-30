@@ -68,7 +68,9 @@ private data class PreparedExport(
 private sealed interface ExportState {
     data object Preparing : ExportState
 
-    data class Ready(val prepared: PreparedExport) : ExportState
+    data class Ready(
+        val prepared: PreparedExport,
+    ) : ExportState
 
     data object Failed : ExportState
 }
@@ -196,7 +198,8 @@ fun SongAudioExportDialog(
             )
         }
 
-        is ExportState.Failed -> Unit
+        is ExportState.Failed -> {
+            Unit
     }
 }
 
