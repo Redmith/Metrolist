@@ -48,7 +48,7 @@ internal fun canSkipPodcastSegments(
     enabled: Boolean,
 ): Boolean = canSkipSponsorBlockSegments(song, enabled)
 
-internal data class SponsorBlockSegment(
+data class SponsorBlockSegment(
     val startMs: Long,
     val endMs: Long,
 )
