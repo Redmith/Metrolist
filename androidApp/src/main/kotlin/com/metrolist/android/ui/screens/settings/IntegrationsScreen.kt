@@ -10,7 +10,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -21,7 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.screens.rememberDeviceConnectSettingsHost
-import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.openDiscordUrl
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.copied
@@ -30,7 +28,6 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedIntegrationsHost
 import com.metrolist.shared.ui.settings.SharedIntegrationsScreen
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -46,17 +43,6 @@ fun IntegrationsScreen(
     val duration by playerConnection?.duration?.collectAsState(initial = 0L) ?: remember { mutableLongStateOf(0L) }
     val playbackSpeed by playerConnection?.playbackSpeedFlow?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
     val isPlaying by playerConnection?.isPlaying?.collectAsState(initial = false) ?: remember { mutableStateOf(false) }
-    val discordLoginInProgress = DiscordLoginFlow.isActive
-
-    LaunchedEffect(discordLoginInProgress) {
-        if (discordLoginInProgress) {
-            delay(120_000L)
-            if (DiscordLoginFlow.isActive && !DiscordLoginFlow.exchanging) {
-                DiscordLoginFlow.clear()
-                DiscordRpcManager.setError("discord_error_timeout")
-            }
-        }
-    }
 
     SharedIntegrationsScreen(
         host =
@@ -65,7 +51,6 @@ fun IntegrationsScreen(
                 onClose = onNavigateBack,
                 bottomContentPadding = LocalMiniPlayerBottomInset.current,
                 initialPage = initialPage,
-                discordLoginInProgress = discordLoginInProgress,
                 playbackPosition = playerConnection?.currentPosition,
                 currentPositionMs = { playerConnection?.currentPositionMs() ?: 0L },
                 playback =
@@ -79,14 +64,6 @@ fun IntegrationsScreen(
                             playbackSpeed = playbackSpeed,
                         )
                     },
-                onStartDiscordLogin = { session ->
-                    DiscordLoginFlow.start(session)
-                    runCatching { context.openDiscordUrl(session.authorizeUrl) }
-                        .onFailure {
-                            DiscordLoginFlow.clear()
-                            DiscordRpcManager.setError("discord_error_no_browser")
-                        }
-                },
                 deviceConnect = rememberDeviceConnectSettingsHost(),
                 onOpenListenTogether = onNavigateToListenTogether,
                 onOpenUrl = { url -> runCatching { context.openDiscordUrl(url) } },

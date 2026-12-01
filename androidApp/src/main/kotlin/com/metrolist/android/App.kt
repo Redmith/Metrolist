@@ -46,7 +46,6 @@ import com.metrolist.android.quicksettings.MusicRecognizerTileService
 import com.metrolist.android.recognition.MusicRecognitionService
 import com.metrolist.android.scrobble.LastFmSessionNotification
 import com.metrolist.android.ui.GlobalPlaybackNetworkMonitor
-import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.SentryManager
@@ -65,14 +64,10 @@ import com.metrolist.shared.api.lastfm.LastFmGalleryBrowser
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.checkAndroidDatabaseVersion
-import com.metrolist.shared.discord.DiscordRpcManager
-import com.metrolist.shared.discord.DiscordTokenStore
-import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.coreModule
@@ -323,13 +318,6 @@ class App :
             imageLoader = { get<ImageLoader>() },
         )
 
-        get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
-            observeDiscordInitialization {
-                DiscordTokenStore.init(this@App)
-                DiscordRpcManager.init(GlobalYouTube.client)
-            }
-        }
-
         get<CoroutineScope>().launch {
             IconUtils.syncWithPreference(this@App)
         }
@@ -339,13 +327,6 @@ class App :
         }
 
         val nm = NotificationManagerCompat.from(this)
-        nm.createNotificationChannel(
-            NotificationChannelCompat
-                .Builder(AppUpdateManager.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                .setName(getString(R.string.updates_channel_name))
-                .setDescription(getString(R.string.updates_channel_description))
-                .build(),
-        )
         nm.createNotificationChannel(
             NotificationChannelCompat
                 .Builder(SongDownloadManager.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)

@@ -243,7 +243,6 @@ import com.metrolist.shared.ui.player.collectWhilePlayerActive
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
-import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.searchScreenText
@@ -288,7 +287,6 @@ import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -302,7 +300,6 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
@@ -638,7 +635,6 @@ fun MobileApp(
     LaunchedEffect(oauthCallbackUrls) {
         oauthCallbackUrls.collect { callback ->
             val link = resolveMobileDeepLink(callback)
-            if (account.handleDiscordCallback(callback)) return@collect
             if (link != null) {
                 when (link) {
                     is MobileDeepLink.Tab -> {
@@ -694,14 +690,6 @@ fun MobileApp(
                     }
                 }
             }
-        }
-    }
-
-    val discordSession = account.pendingSession
-    LaunchedEffect(discordSession) {
-        if (discordSession != null) {
-            delay(120_000L.milliseconds)
-            account.expire(discordSession)
         }
     }
 
@@ -1357,7 +1345,6 @@ fun MobileApp(
                                             platform = SettingsPlatform.IOS,
                                             onClose = ::back,
                                             bottomContentPadding = padding.calculateBottomPadding(),
-                                            discordLoginInProgress = account.loginInProgress,
                                             playback =
                                                 integrationPlayback.currentSong?.let { song ->
                                                     IntegrationPlaybackState(
@@ -1371,12 +1358,6 @@ fun MobileApp(
                                             listenTogetherManager = listenTogetherManager,
                                             onCopyText = { _, text -> scope.launch { clipboard.setText(text) } },
                                             onShareText = playerServices::shareText,
-                                            onStartDiscordLogin = { session ->
-                                                account.startDiscordLogin(session)
-                                                tryOpenUrl(session.authorizeUrl) { opened ->
-                                                    if (!opened) account.failDiscordLogin(session)
-                                                }
-                                            },
                                             onOpenUrl = ::openUrl,
                                         ),
                                     modifier = Modifier.fillMaxSize(),
@@ -1433,7 +1414,6 @@ fun MobileApp(
                                                         SettingsPageId.STORAGE,
                                                         SettingsPageId.BACKUP_RESTORE,
                                                         SettingsPageId.ABOUT,
-                                                        SettingsPageId.DISCORD,
                                                         SettingsPageId.LAST_FM,
                                                         SettingsPageId.LISTEN_BRAINZ,
                                                     ),
@@ -1964,8 +1944,6 @@ fun MobileApp(
                     },
                 )
             }
-
-            SupportPrompt()
 
             PopupVisibility(visible = showContinuePlaybackPrompt) {
                 AlertDialog(
