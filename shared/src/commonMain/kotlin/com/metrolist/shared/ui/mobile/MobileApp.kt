@@ -883,17 +883,16 @@ fun MobileApp(
                                     }
                                 },
                                 actions = {
-                                    if (Settings.shared.devtoolsUnlocked) {
-                                        IconButton(
-                                            onClick = { open(MobileRoute.Settings(initialPage = SettingsPageId.DEVTOOLS)) },
-                                            shapes = IconButtonDefaults.shapes(),
-                                        ) {
-                                            Icon(
-                                                MetrolistIcons.Outlined.Settings,
-                                                contentDescription = stringResource(Res.string.devtools_title),
-                                                modifier = Modifier.size(24.dp),
-                                            )
-                                        }
+                                    // Fork: DevTools is always visible, no unlock needed.
+                                    IconButton(
+                                        onClick = { open(MobileRoute.Settings(initialPage = SettingsPageId.DEVTOOLS)) },
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            MetrolistIcons.Outlined.Settings,
+                                            contentDescription = stringResource(Res.string.devtools_title),
+                                            modifier = Modifier.size(24.dp),
+                                        )
                                     }
                                     if (Settings.shared.listenTogetherEnabled) {
                                         IconButton(onClick = { open(MobileRoute.ListenTogether()) }, shapes = IconButtonDefaults.shapes()) {
@@ -1439,9 +1438,8 @@ fun MobileApp(
                                                         SettingsPageId.LISTEN_BRAINZ,
                                                     ),
                                                 )
-                                                if (Settings.shared.devtoolsUnlocked) {
-                                                    add(SettingsPageId.DEVTOOLS)
-                                                }
+                                                // Fork: DevTools is always visible, no unlock needed.
+                                                add(SettingsPageId.DEVTOOLS)
                                             },
                                         externalPages = setOf(SettingsPageId.ABOUT),
                                         storageSummary =

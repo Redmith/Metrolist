@@ -343,10 +343,9 @@ fun SettingsScreen(
             add(SettingsPageId.STORAGE)
             add(SettingsPageId.BACKUP_RESTORE)
             add(SettingsPageId.SUPPORTED_LINKS)
-            if (SharedPreferences.shared.devtoolsUnlocked) {
-                add(SettingsPageId.DEVTOOLS)
-                add(SettingsPageId.PLAYBACK_BENCHMARK)
-            }
+            // Fork: DevTools is always visible, no unlock needed.
+            add(SettingsPageId.DEVTOOLS)
+            add(SettingsPageId.PLAYBACK_BENCHMARK)
             add(SettingsPageId.ANDROID_AUTO)
         }
 
