@@ -39,7 +39,6 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreProvider
 import coil3.imageLoader
-import com.metrolist.android.BuildConfig
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.R
 import com.metrolist.android.extensions.findActivity
@@ -53,14 +52,11 @@ import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
-import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
 import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
 import com.metrolist.android.ui.screens.settings.BackupRestoreScreen
 import com.metrolist.android.ui.screens.settings.DevtoolsSettingsScreen
 import com.metrolist.android.ui.screens.settings.PlaybackBenchmarkSettingsScreen
 import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
-import com.metrolist.android.ui.screens.settings.UpdateDetailsScreen
-import com.metrolist.android.ui.screens.settings.UpdatesScreen
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.utils.AppFontManager
@@ -346,11 +342,6 @@ fun SettingsScreen(
             add(SettingsPageId.BLOCKED_SONGS)
             add(SettingsPageId.STORAGE)
             add(SettingsPageId.BACKUP_RESTORE)
-            if (BuildConfig.UPDATER_ENABLED) {
-                add(SettingsPageId.UPDATES)
-                add(SettingsPageId.UPDATE_DETAILS)
-            }
-            add(SettingsPageId.ABOUT)
             add(SettingsPageId.SUPPORTED_LINKS)
             if (SharedPreferences.shared.devtoolsUnlocked) {
                 add(SettingsPageId.DEVTOOLS)
@@ -510,25 +501,6 @@ fun SettingsScreen(
 
                                 SettingsPageId.BACKUP_RESTORE -> {
                                     BackupRestoreScreen(onNavigateBack = onBack)
-                                }
-
-                                SettingsPageId.UPDATES -> {
-                                    UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
-                                }
-
-                                SettingsPageId.UPDATE_DETAILS -> {
-                                    UpdateDetailsScreen(onNavigateBack = onBack)
-                                }
-
-                                SettingsPageId.ABOUT -> {
-                                    var openDevtools by remember { mutableStateOf(false) }
-                                    LaunchedEffect(openDevtools) {
-                                        if (openDevtools) {
-                                            onNavigate(SettingsPageId.DEVTOOLS)
-                                            openDevtools = false
-                                        }
-                                    }
-                                    AndroidAboutScreen(onBack, onDevtoolsUnlocked = { openDevtools = true })
                                 }
 
                                 SettingsPageId.DEVTOOLS -> {
